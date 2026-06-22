@@ -1,0 +1,206 @@
+-- =======================================================================
+-- Havoc UI Key System Template (GitHub Raw Version)
+-- =======================================================================
+
+local Junkie_Configs = {
+    UseJunkie = false, -- Disabled since we are using GitHub
+    MaxKeyAttempts = 5,
+    Premium = false,
+    
+    -- Keep this for UI compliance, but we won't use Jnkie servers
+    Providers = {
+        {
+            Name = "Get Key Here",
+            Icon = "rbxassetid://124906575401981",
+            Url = "https://linkvertise.com/your-link-here-1", -- Change this to your linkvertise/get-key link
+            Show = true,
+            Pinned = true,
+        }
+    },
+    GameSupport = {
+        Universal = {
+            Name = "Universal Script",
+            Free = "https://universal-free-link",
+            Premium = "https://universal-premium-link"
+        },
+    },
+}
+
+local UI_Configs = {
+    Name = "Felony",
+    Version = "v1.0.4",
+    Color = Color3.fromRGB(255, 255, 255),
+    Text_Color = Color3.fromRGB(0, 0, 0),
+    GradientAnimated = true,
+    GradientAnimationSpeed = 4,
+    Icon = "rbxassetid://124569550333033",
+    BadgeText = "BETA",
+    CustomFont = "",
+    ShowOutline = false,
+    KeySystemLabel = "Enter your license key below:",
+    KeySystemPlaceholder = "KEY_XXXXXXXXXXXXXX",
+    ShowMemberCount = false,
+    SnowEnabled = true,
+    SnowDensity = 1.0,
+    SnowColor = Color3.fromRGB(255, 255, 255),
+    SnowSize = {Min = 3, Max = 7},
+    GlassOpacity = 0.18,
+    SlideInEnabled = true,
+    BlurEnabled = true,
+    BlurSize = 30,
+    OverlayOpacity = 0.65,
+    CloseOnSuccess = true,
+    SuccessMessage = "Access Granted! Loading script...",
+    KeyFile = "Felony_SavedKey.txt", -- File saved to user's workspace for auto-login
+    Discord = "https://discord.gg/RpXDzY8yBg",
+    Socials = {
+        { Name = "Discord Server", Icon = "rbxassetid://124569550333033", Link = "https://discord.gg/RpXDzY8yBg", Show = true, Pinned = true },
+    },
+    AppLinks = {
+        { Name = "Official Website", Icon = "rbxassetid://124569550333033", Link = "https://yoursite.com", Show = true, Pinned = true },
+    },
+    Instructions = {
+        { Title = "Step 1: Get Key", Body = "Click 'Get Key' on the sidebar to visit our checkpoint system." },
+        { Title = "Step 2: Bypass", Body = "Complete the brief discovery steps on the website provider to reveal the key." },
+        { Title = "Step 3: Verification", Body = "Paste it into the field box and click 'Check Key' to execute your script." },
+    },
+    Changelog = {
+        Show = true,
+        Title = "Update Logs",
+        Versions = {
+            { Version = "1.0.4", Date = "May 2026", Tag = "Minor Update", Notes = {"Converted to GitHub Raw Key System"} },
+        },
+    },
+}
+
+-- =======================================================================
+-- CONFIGURATION: SET YOUR GITHUB KEY LINK HERE
+-- =======================================================================
+-- Create a text file on GitHub containing your valid key string.
+-- Paste the RAW link to that file below!
+local GitHub_Key_URL = "https://raw.githubusercontent.com/YourUsername/YourRepo/main/key.txt"
+
+-- =======================================================================
+-- Backend Logic (Rewritten for GitHub)
+-- =======================================================================
+
+local Config = {
+    Name = UI_Configs.Name,
+    Version = UI_Configs.Version,
+    Color = UI_Configs.Color,
+    Text_Color = UI_Configs.Text_Color,
+    GradientAnimated = UI_Configs.GradientAnimated,
+    GradientAnimationSpeed = UI_Configs.GradientAnimationSpeed,
+    Icon = UI_Configs.Icon,
+    BadgeText = UI_Configs.BadgeText,
+    CustomFont = UI_Configs.CustomFont,
+    ShowOutline = UI_Configs.ShowOutline,
+    KeySystemLabel = UI_Configs.KeySystemLabel,
+    KeySystemPlaceholder = UI_Configs.KeySystemPlaceholder,
+    ShowMemberCount = UI_Configs.ShowMemberCount,
+    SnowEnabled = UI_Configs.SnowEnabled,
+    SnowDensity = UI_Configs.SnowDensity,
+    SnowColor = UI_Configs.SnowColor,
+    SnowSize = UI_Configs.SnowSize,
+    GlassOpacity = UI_Configs.GlassOpacity,
+    SlideInEnabled = UI_Configs.SlideInEnabled,
+    BlurEnabled = UI_Configs.BlurEnabled,
+    BlurSize = UI_Configs.BlurSize,
+    OverlayOpacity = UI_Configs.OverlayOpacity,
+    CloseOnSuccess = UI_Configs.CloseOnSuccess,
+    SuccessMessage = UI_Configs.SuccessMessage,
+    KeyFile = UI_Configs.KeyFile,
+    Discord = UI_Configs.Discord,
+    Socials = UI_Configs.Socials,
+    AppLinks = UI_Configs.AppLinks,
+    Instructions = UI_Configs.Instructions,
+    Changelog = UI_Configs.Changelog,
+    UseJunkie = false,
+    Providers = Junkie_Configs.Providers,
+    MaxKeyAttempts = Junkie_Configs.MaxKeyAttempts,
+    Premium = Junkie_Configs.Premium,
+    GameSupport = Junkie_Configs.GameSupport,
+}
+
+-- Fetch the actual valid key from GitHub
+local function GetActualKey()
+    local success, result = pcall(function()
+        return game:HttpGet(GitHub_Key_URL)
+    end)
+    if success then
+        return string.gsub(result, "%s+", "") -- Clean up any whitespaces/newlines
+    end
+    return nil
+end
+
+local function hasFileSystemSupport()
+    return pcall(function() return type(writefile) == "function" and type(readfile) == "function" and type(isfile) == "function" end)
+end
+
+local fileSystemSupported = hasFileSystemSupport()
+local KeyFile = UI_Configs.KeyFile or ""
+
+local function saveVerifiedKey(key)
+    if not fileSystemSupported or KeyFile == "" then return end
+    pcall(function() writefile(KeyFile, key) end)
+end
+
+local function loadVerifiedKey()
+    if not fileSystemSupported or KeyFile == "" or not isfile(KeyFile) then return nil end
+    local ok, content = pcall(function() return readfile(KeyFile) end)
+    if not ok or not content then return nil end
+    return string.gsub(content, "%s+", "")
+end
+
+-- Custom Verification Function passed to Havoc UI
+Config.Callback = function(inputtedKey)
+    local actualKey = GetActualKey()
+    if not actualKey then
+        return false, "Failed to connect to authentication servers."
+    end
+    
+    if inputtedKey == actualKey then
+        saveVerifiedKey(inputtedKey)
+        getgenv().LOAD = true
+        return true, UI_Configs.SuccessMessage
+    else
+        return false, "Invalid Key! Please try again."
+    end
+end
+
+-- Handle Auto-Login
+local savedKey = loadVerifiedKey()
+local actualKey = GetActualKey()
+
+if savedKey and actualKey and savedKey == actualKey then
+    getgenv().LOAD = true
+else
+    -- If auto-login fails, fire up Havoc UI
+    pcall(function()
+        local Hub = loadstring(game:HttpGet("https://cdn.jnkie.com/havoc.lua"))()
+        local hub = Hub.new(Config)
+        hub:Init()
+        
+        -- Post UI Spawning customization
+        task.spawn(function()
+            local CoreGui = game:GetService("CoreGui")
+            task.wait(0.1)
+            for _, v in pairs(CoreGui:GetDescendants()) do
+                if v:IsA("TextLabel") and (v.Text == "Welcome to the" or string.find(v.Text:lower(), "welcome to")) then
+                    v.Text = "Commit"
+                    v.TextColor3 = Color3.fromRGB(0, 0, 0)
+                end
+            end
+        end)
+    end)
+end
+
+-- Yield execution loop until key is validated
+while not getgenv().LOAD do
+    task.wait(0.1)
+end
+
+-- =======================================================================
+-- YOUR MAIN SCRIPT (Runs only after GitHub key matches!)
+-- =======================================================================
+loadstring(game:HttpGet("https://raw.githubusercontent.com/relentments/vsl10/refs/heads/main/iimyyrr"))()
